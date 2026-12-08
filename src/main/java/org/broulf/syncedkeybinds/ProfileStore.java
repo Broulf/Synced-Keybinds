@@ -2,6 +2,7 @@ package org.broulf.syncedkeybinds;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.sun.jna.Platform;
 import com.sun.jna.platform.win32.KnownFolders;
 import com.sun.jna.platform.win32.Shell32Util;
@@ -50,7 +51,9 @@ final class ProfileStore {
 
     KeybindProfile.Update sync(Map<String, KeybindProfile.Current> current,
                               Map<String, KeybindProfile.Assignment> previous,
-                              double currentSensitivity, Double previousSensitivity) throws IOException {
+                              double currentSensitivity, Double previousSensitivity,
+                              Map<String, JsonElement> currentVideo,
+                              Map<String, JsonElement> previousVideo) throws IOException {
         Files.createDirectories(directory);
         try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              FileLock lock = channel.tryLock()) {
@@ -60,7 +63,7 @@ final class ProfileStore {
             KeybindProfile saved = read(profile, KeybindProfile.class, KeybindProfile.EMPTY);
             List<List<String>> aliases = readAliases();
             KeybindProfile.Update update = saved.reconcile(current, previous, currentSensitivity,
-                    previousSensitivity, aliases);
+                    previousSensitivity, currentVideo, previousVideo, aliases);
             if (!saved.equals(update.profile())) {
                 write(update.profile());
             }

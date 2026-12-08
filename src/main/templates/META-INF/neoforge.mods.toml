@@ -31,7 +31,7 @@ authors="Broulf"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Syncs all key-binds to a file on your PC based on your player UUID.
+Syncs keybinds, mouse sensitivity, FOV, and video settings across Minecraft instances using a local account profile.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

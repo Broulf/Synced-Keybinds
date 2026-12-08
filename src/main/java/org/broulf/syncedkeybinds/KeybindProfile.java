@@ -1,5 +1,6 @@
 package org.broulf.syncedkeybinds;
 
+import com.google.gson.JsonElement;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
@@ -15,8 +16,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
-record KeybindProfile(int version, List<Binding> bindings, Double mouseSensitivity) {
-    static final KeybindProfile EMPTY = new KeybindProfile(1, List.of(), null);
+record KeybindProfile(int version, List<Binding> bindings, Double mouseSensitivity,
+                      Map<String, JsonElement> videoSettings) {
+    static final KeybindProfile EMPTY = new KeybindProfile(1, List.of(), null, Map.of());
 
     KeybindProfile {
         if (version != 1) {
@@ -25,6 +27,7 @@ record KeybindProfile(int version, List<Binding> bindings, Double mouseSensitivi
         if (mouseSensitivity != null && !(mouseSensitivity >= 0.0 && mouseSensitivity <= 1.0)) {
             throw new IllegalArgumentException("Mouse sensitivity must be between 0 and 1");
         }
+        videoSettings = videoSettings == null ? Map.of() : Map.copyOf(videoSettings);
         bindings = bindings.stream().sorted(Comparator.comparing(binding -> binding.ids().getFirst())).toList();
         Set<String> ids = new HashSet<>();
         for (Binding binding : bindings) {
@@ -38,6 +41,7 @@ record KeybindProfile(int version, List<Binding> bindings, Double mouseSensitivi
 
     Update reconcile(Map<String, Current> current, Map<String, Assignment> previous,
                      double currentSensitivity, Double previousSensitivity,
+                     Map<String, JsonElement> currentVideo, Map<String, JsonElement> previousVideo,
                      List<List<String>> aliases) {
         Set<Binding> saved = new LinkedHashSet<>(bindings);
         Map<String, Binding> byId = new HashMap<>();
@@ -85,7 +89,18 @@ record KeybindProfile(int version, List<Binding> bindings, Double mouseSensitivi
                 && Double.compare(currentSensitivity, previousSensitivity) != 0;
         double selectedSensitivity = mouseSensitivity == null || sensitivityEdited
                 ? currentSensitivity : mouseSensitivity;
-        return new Update(new KeybindProfile(version, List.copyOf(saved), selectedSensitivity), selected);
+
+        Map<String, JsonElement> selectedVideo = new LinkedHashMap<>(videoSettings);
+        currentVideo.forEach((id, value) -> {
+            JsonElement lastSeen = previousVideo.get(id);
+            if (lastSeen != null && !lastSeen.equals(value)) {
+                selectedVideo.put(id, value);
+            } else {
+                selectedVideo.putIfAbsent(id, value);
+            }
+        });
+        return new Update(new KeybindProfile(version, List.copyOf(saved), selectedSensitivity, selectedVideo),
+                selected);
     }
 
     private static void mergeConfiguredAliases(Set<String> current, List<List<String>> aliases,

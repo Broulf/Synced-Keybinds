@@ -1,5 +1,6 @@
 package org.broulf.syncedkeybinds;
 
+import com.google.gson.JsonElement;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -25,17 +26,20 @@ final class KeybindSync {
     private int ticksUntilSync;
     private UUID playerId;
     private ProfileStore store;
+    private ClientVideoSettings video;
     private Language activeLanguage;
     private Language english;
     private String languageCode;
     private Map<String, KeybindProfile.Assignment> previous = Map.of();
     private Double previousSensitivity;
+    private Map<String, JsonElement> previousVideo = Map.of();
     private String lastFailure;
 
     void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.isGameLoadFinished()
                 || minecraft.screen instanceof MouseSettingsScreen
+                || ClientVideoSettings.isEditing(minecraft.screen)
                 || (minecraft.screen instanceof KeyBindsScreen controls && controls.selectedKey != null)) {
             ticksUntilSync = 0;
             return;
@@ -61,9 +65,11 @@ final class KeybindSync {
         }
         if (!accountId.equals(playerId)) {
             store = new ProfileStore(ProfileStore.documents().resolve("Synced Keybinds"), accountId);
+            video = new ClientVideoSettings(minecraft);
             playerId = accountId;
             previous = Map.of();
             previousSensitivity = null;
+            previousVideo = Map.of();
         }
 
         if (activeLanguage != Language.getInstance()) {
@@ -80,7 +86,7 @@ final class KeybindSync {
 
         try {
             KeybindProfile.Update update = store.sync(current, previous, minecraft.options.sensitivity().get(),
-                    previousSensitivity);
+                    previousSensitivity, video.snapshot(), previousVideo);
             if (update != null) {
                 apply(minecraft, update);
                 Map<String, KeybindProfile.Assignment> applied = new LinkedHashMap<>();
@@ -89,12 +95,13 @@ final class KeybindSync {
                 }
                 previous = applied;
                 previousSensitivity = minecraft.options.sensitivity().get();
+                previousVideo = video.snapshot();
                 lastFailure = null;
             }
         } catch (IOException | SecurityException exception) {
             String failure = exception.toString();
             if (!Objects.equals(failure, lastFailure)) {
-                SyncedKeybinds.LOGGER.warn("Could not sync keybinds for {}", accountId, exception);
+                SyncedKeybinds.LOGGER.warn("Could not sync the profile for {}", accountId, exception);
                 lastFailure = failure;
             }
         }
@@ -120,7 +127,7 @@ final class KeybindSync {
         return new KeybindProfile.Assignment(key.getType(), key.getValue(), mapping.getKeyModifier());
     }
 
-    private static void apply(Minecraft minecraft, KeybindProfile.Update update) {
+    private void apply(Minecraft minecraft, KeybindProfile.Update update) {
         boolean bindingsChanged = false;
         for (KeyMapping mapping : minecraft.options.keyMappings) {
             KeybindProfile.Assignment desired = update.selected().get(mapping.getName());
@@ -146,7 +153,8 @@ final class KeybindSync {
         if (sensitivityChanged) {
             sensitivity.set(desiredSensitivity);
         }
-        if (bindingsChanged || sensitivityChanged) {
+        boolean videoChanged = video.apply(update.profile().videoSettings());
+        if (bindingsChanged || sensitivityChanged || videoChanged) {
             minecraft.options.save();
         }
     }

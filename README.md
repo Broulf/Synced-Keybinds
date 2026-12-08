@@ -6,6 +6,8 @@ The profile covers vanilla and modded bindings registered in Minecraft's Key Bin
 
 The profile also syncs the mouse look sensitivity from Minecraft's Mouse Settings. Sensitivity changes sync when you leave that screen. When upgrading an existing profile, start with the instance whose sensitivity you want to keep.
 
+FOV and Minecraft's vanilla Video Settings also sync when you leave the settings screens. This includes graphics quality, render and simulation distance, brightness, frame rate, GUI scale, and fullscreen settings. A fullscreen resolution is applied only when the current monitor supports it. When adding video settings to an existing profile, start with the instance whose video settings you want to keep. Updated 1.21.1 and 26.1 clients can share a profile. Each applies the settings it supports and keeps the other version's entries in the profile.
+
 ## Renamed bindings
 
 The mod first matches the mapping ID used by Minecraft. If a mod updates that ID, Synced Keybinds can match a unique translated action and category. It uses English labels when available so different client languages can share a profile.
