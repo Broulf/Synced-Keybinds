@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "syncedkeybinds",
+  "version": "${version}",
+  "name": "Synced Keybinds",
+  "authors": ["Broulf"],
+  "accessWidener": "syncedkeybinds.accesswidener",
+  "description": "Syncs key bindings, mouse sensitivity, and video settings between Minecraft instances.",
+  "license": "All Rights Reserved",
+  "icon": "assets/syncedkeybinds/icon.png",
+  "environment": "client",
+  "mixins": [
+    "syncedkeybinds.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21",
+    "java": ">=21"
+  }
+}

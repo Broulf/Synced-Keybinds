@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/Synced Keybinds.iml" filepath="$PROJECT_DIR$/.idea/Synced Keybinds.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.broulf.syncedkeybinds.syncedkeybinds.client.iml" filepath="$PROJECT_DIR$/.idea/modules/org.broulf.syncedkeybinds.syncedkeybinds.client.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.broulf.syncedkeybinds.syncedkeybinds.main.iml" filepath="$PROJECT_DIR$/.idea/modules/org.broulf.syncedkeybinds.syncedkeybinds.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.broulf.syncedkeybinds.syncedkeybinds.test.iml" filepath="$PROJECT_DIR$/.idea/modules/org.broulf.syncedkeybinds.syncedkeybinds.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/syncedkeybinds-1_21_1-neoforge.main.iml" filepath="$PROJECT_DIR$/.idea/modules/syncedkeybinds-1_21_1-neoforge.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/syncedkeybinds-26_1-neoforge.main.iml" filepath="$PROJECT_DIR$/.idea/modules/syncedkeybinds-26_1-neoforge.main.iml" />
+    </modules>
+  </component>
+</project>

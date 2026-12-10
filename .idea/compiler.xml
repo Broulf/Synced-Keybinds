@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel>
+      <module name="syncedkeybinds" target="25" />
+      <module name="syncedkeybinds.client" target="25" />
+      <module name="syncedkeybinds.main" target="25" />
+      <module name="syncedkeybinds.test" target="25" />
+    </bytecodeTargetLevel>
+  </component>
+</project>

@@ -1,0 +1,48 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base {
+    archivesName = 'syncedkeybinds-fabric-mc1.21'
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/syncedkeybinds.accesswidener')
+    splitEnvironmentSourceSets()
+
+    mods {
+        syncedkeybinds {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+sourceSets.client {
+    java.srcDir '../fabric-common/src/main/java'
+}
+
+sourceSets.main.resources.srcDir '../fabric-common/src/main/resources'
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+}
+
+processResources {
+    def modVersion = project.version.toString()
+    inputs.property 'version', modVersion
+    filesMatching('fabric.mod.json') {
+        expand version: modVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+// Loom remaps this intermediate archive into the single installable JAR.
+tasks.named('jar') {
+    archiveExtension = 'zip'
+}
